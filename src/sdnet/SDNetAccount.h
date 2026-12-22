@@ -6,7 +6,7 @@
 
 #if defined( _XENON )
 	// TODO: live stuff!
-#elif defined( _WIN32 ) || defined( __linux__ ) || defined( MACOS_X )
+#elif defined( _WIN32 ) || ( defined( __linux__ ) || defined( __wasi__ ) ) || defined( MACOS_X )
 #if defined( SD_DEMO_BUILD )
 	#include "SDNetAccount_Anonymous.h"
 #else

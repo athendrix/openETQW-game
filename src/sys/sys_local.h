@@ -50,7 +50,7 @@ public:
 	const char*					GetCommand( void ) const { return reinterpret_cast< const char* >( ptr ); }
 
 	bool						IsKeyDown( void ) const { return ( value2 & 0x1 ) != 0; }
-#if defined( MACOS_X ) || defined( __linux__ )
+#if defined( MACOS_X ) || ( defined( __linux__ ) || defined( __wasi__ ) )
 	unsigned int				GetScanCode( void ) const { return static_cast< unsigned int >( value ); }
 	keyNum_e					GetKey( void ) const { return static_cast< keyNum_e >( value ); }
 #else

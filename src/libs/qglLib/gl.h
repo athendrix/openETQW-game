@@ -18,14 +18,16 @@
 	#define GL_GLEXT_LEGACY
 	#include <OpenGL/gl.h>
 
-#elif defined( __linux__ )
+#elif ( defined( __linux__ ) || defined( __wasi__ ) )
 
 	// use our local glext.h
 	// http://oss.sgi.com/projects/ogl-sample/ABI/
 	#define GL_GLEXT_LEGACY
 	#define GLX_GLXEXT_LEGACY
 	#include <GL/gl.h>
+#if !defined( __wasi__ )
 	#include <GL/glx.h>
+#endif
 
 	// the X11 headers have the VERY NASTY habit of using #define on some very common keywords..
 	#undef CurrentTime

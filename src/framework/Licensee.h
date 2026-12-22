@@ -126,7 +126,7 @@ const int NUM_SERVER_PORTS				= 4;
 	#else
 		#define DEFAULT_BASE_DIR				"id Software\\Enemy Territory - QUAKE Wars"
 	#endif
-#elif defined( __linux__ )
+#elif ( defined( __linux__ ) || defined( __wasi__ ) )
 	// Linux info
 	#define DEFAULT_BASE_PATH				"/usr/local/games/etqw"
 #elif defined( MACOS_X )

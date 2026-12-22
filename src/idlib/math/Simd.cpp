@@ -238,7 +238,7 @@ void FlushCache( void ) { }
 #define StopRecordTime( end )				\
 	end = mach_absolute_time();
 
-#elif __linux__
+#elif defined( __linux__ ) || defined( __wasi__ )
 
 #define TIME_TYPE int
 

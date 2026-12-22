@@ -104,7 +104,7 @@ dword g_dword_color_table[COLOR_BITS+1] = {
 	0x999933FF,
 	0xFFFFBFFF,
 	0xFFFF7FFF
-#elif defined( _WIN32 ) || defined( __linux__ ) || ( defined( MACOS_X ) && !defined( __ppc__ ) )
+#elif defined( _WIN32 ) || ( defined( __linux__ ) || defined( __wasi__ ) ) || ( defined( MACOS_X ) && !defined( __ppc__ ) )
 	0xFF000000, // S_COLOR_DEFAULT
 	0xFF0000FF, // S_COLOR_RED
 	0xFF00FF00, // S_COLOR_GREEN

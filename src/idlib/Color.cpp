@@ -117,7 +117,7 @@ dword sdColor4::PackColor( const idVec3& color, float alpha ) {
 
 #if defined( _XENON )
 	return ( dx << 24 ) | ( dy << 16 ) | ( dz << 8 ) | ( dw << 0 );
-#elif defined( _WIN32 ) || defined( __linux__ )
+#elif defined( _WIN32 ) || ( defined( __linux__ ) || defined( __wasi__ ) )
 	return ( dx << 0 ) | ( dy << 8 ) | ( dz << 16 ) | ( dw << 24 );
 #elif defined( MACOS_X )
 #if defined( __ppc__ )
@@ -145,7 +145,7 @@ dword sdColor4::PackColor( const idVec4& color ) {
 
 #if defined( _XENON )
 	return ( dx << 24 ) | ( dy << 16 ) | ( dz << 8 ) | ( dw << 0 );
-#elif defined( _WIN32 ) || defined( __linux__ )
+#elif defined( _WIN32 ) || ( defined( __linux__ ) || defined( __wasi__ ) )
 	return ( dx << 0 ) | ( dy << 8 ) | ( dz << 16 ) | ( dw << 24 );
 #elif defined( MACOS_X )
 	#if defined( __ppc__ )
@@ -169,7 +169,7 @@ void sdColor4::UnpackColor( const dword color, idVec4& unpackedColor ) {
 		( ( color >> 16 ) & 255 ) * ( 1.0f / 255.0f ), 
 		( ( color >> 8 ) & 255 ) * ( 1.0f / 255.0f ),
 		( ( color >> 0 ) & 255 ) * ( 1.0f / 255.0f ) );
-#elif defined( _WIN32 ) || defined( __linux__ )
+#elif defined( _WIN32 ) || ( defined( __linux__ ) || defined( __wasi__ ) )
 	unpackedColor.Set( ( ( color >> 0 ) & 255 ) * ( 1.0f / 255.0f ),
 		( ( color >> 8 ) & 255 ) * ( 1.0f / 255.0f ), 
 		( ( color >> 16 ) & 255 ) * ( 1.0f / 255.0f ),
@@ -203,7 +203,7 @@ dword sdColor3::PackColor( const idVec3& color ) {
 	dy = ColorFloatToByte( color.y );
 	dz = ColorFloatToByte( color.z );
 
-#if defined(_WIN32) || defined(__linux__)
+#if defined(_WIN32) || ( defined( __linux__ ) || defined( __wasi__ ) )
 	return ( dx << 0 ) | ( dy << 8 ) | ( dz << 16 );
 #elif defined(MACOS_X)
 	#if defined(__ppc__)
@@ -222,7 +222,7 @@ sdColor3::UnpackColor
 ================
 */
 void sdColor3::UnpackColor( const dword color, idVec3& unpackedColor ) {
-#if defined(_WIN32) || defined(__linux__)
+#if defined(_WIN32) || ( defined( __linux__ ) || defined( __wasi__ ) )
 	unpackedColor.Set( ( ( color >> 0 ) & 255 ) * ( 1.0f / 255.0f ),
 		( ( color >> 8 ) & 255 ) * ( 1.0f / 255.0f ), 
 		( ( color >> 16 ) & 255 ) * ( 1.0f / 255.0f ) );

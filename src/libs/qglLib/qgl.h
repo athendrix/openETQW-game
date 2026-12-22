@@ -21,7 +21,7 @@
 // http://oss.sgi.com/projects/ogl-sample/ABI/
 #if !defined( GL_GLEXT_VERSION )
 
-	#if defined( __linux__ )
+	#if ( defined( __linux__ ) || defined( __wasi__ ) )
 		// debian sarge GL header having incomplete prototypes define for that one?
 		#undef GL_EXT_blend_minmax
 	#endif

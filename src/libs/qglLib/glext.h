@@ -3118,7 +3118,7 @@ typedef unsigned short GLhalfNV;
 #if defined(_WIN32) && !defined(__CYGWIN__) && !defined(__SCITECH_SNAP__)
 typedef __int64 GLint64EXT;
 typedef unsigned __int64 GLuint64EXT;
-#elif defined( __linux__ )
+#elif ( defined( __linux__ ) || defined( __wasi__ ) )
 typedef int64_t GLint64EXT;
 typedef uint64_t GLuint64EXT;
 #elif defined(MACOS_X)

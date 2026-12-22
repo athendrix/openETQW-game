@@ -161,7 +161,7 @@ public:
 
 
 // Linux
-#ifdef __linux__
+#if defined( __linux__ ) || defined( __wasi__ )
 
 #ifdef __i386__
 	#define	BUILD_STRING				"linux-x86"
@@ -182,6 +182,12 @@ public:
 	#define	BUILD_STRING				"linux-arm64"
 	#define BUILD_OS_ID					2
 	#define CPUSTRING					"arm64"
+	#define CPU_EASYARGS				0
+#elif defined(__wasm32__)
+	// a Valhalla ROM (the engine's src/sys/valhalla): one single-threaded WebAssembly module
+	#define	BUILD_STRING				"valhalla-wasm32"
+	#define BUILD_OS_ID					2
+	#define CPUSTRING					"wasm32"
 	#define CPU_EASYARGS				0
 #else
 	#error "unsupported Linux architecture"

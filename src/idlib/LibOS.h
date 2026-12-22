@@ -88,7 +88,7 @@
 	#define MAX_PATH PATH_MAX
 #endif
 
-#if defined( __linux__ )
+#if ( defined( __linux__ ) || defined( __wasi__ ) )
 	#undef WIN32
 	#undef _XENON
 	#undef _CONSOLE
@@ -100,6 +100,10 @@
 
 	// access to 64 bit int data types
 	#include <stdint.h>
+
+#if defined( __wasi__ ) && !defined( __STDC_ISO_10646__ )
+	#define __STDC_ISO_10646__			// wasi-libc: wchar_t is UTF-32, as glibc's, without saying so
+#endif
 #endif /* __linux__ */
 
 #if defined( MACOS_X )
