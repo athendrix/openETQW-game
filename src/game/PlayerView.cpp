@@ -12,6 +12,7 @@ static char THIS_FILE[] = __FILE__;
 
 #include "Player.h"
 #include "PlayerView.h"
+#include "GamepadControls.h"
 #include "rules/GameRules.h"
 #include "vehicles/Transport.h"
 #include "vehicles/VehicleView.h"
@@ -140,6 +141,13 @@ void idPlayerView::WeaponFireFeedback( const weaponFeedback_t& feedback ) {
 		kickFinishTime = finish;
 	}	
 
+	// OpenETQW: gamepad vibration, once a shot (a client predicts a tic more than once); the
+	// more the gun climbs the harder it kicks
+	if ( gameLocal.isNewFrame ) {
+		const float kick = idMath::ClampFloat( 0.0f, 1.0f, idMath::Fabs( feedback.kickback ) * 0.4f );
+		sdGamepadControls::Rumble( 0.15f + 0.65f * kick, 0.35f + 0.4f * kick, 70 + idMath::Ftoi( 80.0f * kick ) );
+	}
+
 }
 
 /*
@@ -196,6 +204,8 @@ void idPlayerView::CalculateShake( idPlayer* other ) {
 	// since CurrentShakeAmplitudeForPosition() returns all the shake sounds
 	// the player can hear, it can go over 1.0 too.
 	//
+
+	sdGamepadControls::GetInstance().RumbleFrame( other, shakeVolume );
 
 	if( shakeVolume ) {
 		shakeAng[0] = gameLocal.random.CRandomFloat() * shakeVolume;

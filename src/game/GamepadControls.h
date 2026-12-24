@@ -89,11 +89,21 @@ public:
 
 	void						Reset( void );
 
+	// vibration for the local player: strengths of the slow and the fast motor, 0 to 1
+	static void					Rumble( float low, float high, int msec );
+	// once a tic for the player the view is of: damage taken, and what shakes the view
+	void						RumbleFrame( idPlayer* player, float shake );
+
 	// the pure math, public for the self test (gamepadSelfTest)
 	static void					ApplyRadialDeadZone( float x, float y, float deadZone, float outerZone, float curve, float& outX, float& outY );
 	static float				AngleBetween( const idVec3& a, const idVec3& b );
 
 private:
+	int							rumbleHealth = 0;		// last tic's, to see damage
+	int							rumbleVehicle = -1;		// entity number, -1 on foot
+	int							rumbleVehicleHealth = 0;
+	int							rumbleShakeTime = 0;
+
 								sdGamepadControls( void );
 
 	int							Now( void ) const;

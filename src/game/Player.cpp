@@ -5239,6 +5239,10 @@ bool idPlayer::Collide( const trace_t &collision, const idVec3& velocity, int bo
 
 				if ( shader != NULL ) {
 					StartSoundShader( shader, SND_PLAYER_LAND, 0, NULL );
+					if ( gameLocal.IsLocalPlayer( this ) ) {
+						const float hard = delta > VELOCITY_LAND_MEDIUM ? 0.7f : 0.3f;
+						sdGamepadControls::Rumble( hard, hard * 0.5f, 120 );
+					}
 				}
 			}
 		}

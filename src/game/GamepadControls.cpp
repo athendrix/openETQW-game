@@ -31,6 +31,7 @@ idCVar in_aim_rampTime( "in_aim_rampTime", "0.35", CVAR_GAME | CVAR_ARCHIVE | CV
 idCVar in_aim_rampBoost( "in_aim_rampBoost", "0.8", CVAR_GAME | CVAR_ARCHIVE | CVAR_FLOAT | CVAR_PROFILE, "gamepad: extra turn speed at the end of the ramp, as a share of in_aim_yawSpeed (0 turns the ramp off)", 0.0f, 3.0f );
 idCVar in_aim_zoomScale( "in_aim_zoomScale", "1", CVAR_GAME | CVAR_ARCHIVE | CVAR_FLOAT | CVAR_PROFILE, "gamepad: look speed while zoomed, on top of the weapon's own fov scaling", 0.1f, 3.0f );
 idCVar in_aim_invertPitch( "in_aim_invertPitch", "0", CVAR_GAME | CVAR_ARCHIVE | CVAR_BOOL | CVAR_PROFILE, "gamepad: pushing the look stick up looks down" );
+idCVar in_aim_invertYaw( "in_aim_invertYaw", "0", CVAR_GAME | CVAR_ARCHIVE | CVAR_BOOL | CVAR_PROFILE, "gamepad: pushing the look stick right turns left" );
 idCVar in_aim_lookX( "in_aim_lookX", "2", CVAR_GAME | CVAR_ARCHIVE | CVAR_INTEGER | CVAR_PROFILE, "gamepad: axis that turns (2 right stick, 0 left stick for southpaw)", 0, 7 );
 idCVar in_aim_lookY( "in_aim_lookY", "3", CVAR_GAME | CVAR_ARCHIVE | CVAR_INTEGER | CVAR_PROFILE, "gamepad: axis that looks up and down (3 right stick, 1 left stick for southpaw)", 0, 7 );
 idCVar in_move_moveX( "in_move_moveX", "0", CVAR_GAME | CVAR_ARCHIVE | CVAR_INTEGER | CVAR_PROFILE, "gamepad: axis that strafes (0 left stick, 2 right stick for southpaw)", 0, 7 );
@@ -378,7 +379,7 @@ void sdGamepadControls::PlayerControllerMove( bool doGameCallback, const int con
 		angleSpeedPitch *= in_aim_zoomScale.GetFloat();
 	}
 
-	float yawRate = -lookX * in_aim_yawSpeed.GetFloat() * ( 1.0f + ramp );
+	float yawRate = -lookX * in_aim_yawSpeed.GetFloat() * ( 1.0f + ramp ) * ( in_aim_invertYaw.GetBool() ? -1.0f : 1.0f );
 	float pitchRate = lookY * in_aim_pitchSpeed.GetFloat() * ( in_aim_invertPitch.GetBool() ? -1.0f : 1.0f );
 
 	// aim assist, on foot and only while the player aims or moves
@@ -1394,6 +1395,62 @@ void sdGamepadControls::UpdateQuick( idPlayer* player, usercmd_t& cmd, int now )
 			quickPrevWeapon = -1;
 			return;
 		}
+	}
+}
+
+/*
+================
+sdGamepadControls::Rumble
+
+The engine owns the pads: its gamepadRumble command vibrates the one in use, at the player's
+strength (in_gamepadRumble), and lets a strong effect finish before a weaker one.
+================
+*/
+void sdGamepadControls::Rumble( float low, float high, int msec ) {
+	cmdSystem->BufferCommandText( CMD_EXEC_NOW, va( "gamepadRumble %.3f %.3f %d", low, high, msec ) );
+}
+
+/*
+================
+sdGamepadControls::RumbleFrame
+
+Damage is read from health, which is right on a server and on a client, where Damage() does not
+run. The shake is what explosions and heavy machines near the view already make.
+================
+*/
+void sdGamepadControls::RumbleFrame( idPlayer* player, float shake ) {
+	if ( !gameLocal.IsLocalPlayer( player ) || player->IsSpectating() ) {
+		rumbleHealth = 0;
+		rumbleVehicle = -1;
+		return;
+	}
+
+	const int health = player->GetHealth();
+	if ( rumbleHealth > 0 && health <= 0 ) {
+		Rumble( 1.0f, 1.0f, 500 );
+	} else if ( rumbleHealth > 0 && health < rumbleHealth ) {
+		const float hit = Min( 1.0f, ( rumbleHealth - health ) / 50.0f );
+		Rumble( 0.35f + 0.65f * hit, 0.3f + 0.5f * hit, 150 + idMath::Ftoi( 150.0f * hit ) );
+	}
+	rumbleHealth = health;
+
+	idEntity* vehicle = player->GetProxyEntity();
+	if ( vehicle != NULL ) {
+		const int vehicleHealth = vehicle->GetHealth();
+		if ( vehicle->entityNumber == rumbleVehicle && vehicleHealth < rumbleVehicleHealth ) {
+			const float hit = Min( 1.0f, ( rumbleVehicleHealth - vehicleHealth ) / 300.0f );
+			Rumble( 0.3f + 0.7f * hit, 0.2f + 0.3f * hit, 200 );
+		}
+		rumbleVehicle = vehicle->entityNumber;
+		rumbleVehicleHealth = vehicleHealth;
+	} else {
+		rumbleVehicle = -1;
+	}
+
+	// a shake lasts many tics: short pulses that run into each other follow it
+	if ( shake > 0.05f && ( gameLocal.time >= rumbleShakeTime || gameLocal.time < rumbleShakeTime - 1000 ) ) {
+		rumbleShakeTime = gameLocal.time + 60;
+		Rumble( Min( 1.0f, shake ), Min( 0.5f, shake * 0.3f ), 120 );
 	}
 }
 
