@@ -4,6 +4,7 @@
 #include "../precompiled.h"
 #pragma hdrstop
 
+#include "PrintfFormat.h"
 #if defined( MACOS_X )
 #pragma GCC visibility push(hidden)
 #endif
@@ -2014,6 +2015,10 @@ int idStr::snPrintf( char *dest, int size, const char *fmt, ...) {
 #else
 #undef vsnprintf
 	va_start( argptr, fmt );
+#if defined( __wasi__ )
+	char portable[ 2048 ];
+	fmt = Printf_StripShortStrings( fmt, portable, sizeof( portable ) / sizeof( portable[ 0 ] ) );
+#endif
 	ret = vsnprintf( dest, size, fmt, argptr );
 	va_end( argptr );
 #define vsnprintf	use_idStr_vsnPrintf
@@ -2104,6 +2109,10 @@ int idStr::vsnPrintf( char *dest, int size, const char *fmt, va_list argptr ) {
 #define _vsnprintf	use_idStr_vsnPrintf
 #else
 #undef vsnprintf
+#if defined( __wasi__ )
+	char portable[ 2048 ];
+	fmt = Printf_StripShortStrings( fmt, portable, sizeof( portable ) / sizeof( portable[ 0 ] ) );
+#endif
 	ret = vsnprintf( dest, size, fmt, argptr );
 #define vsnprintf	use_idStr_vsnPrintf
 #endif

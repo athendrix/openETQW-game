@@ -4,6 +4,7 @@
 #include "../precompiled.h"
 #pragma hdrstop
 
+#include "PrintfFormat.h"
 #include <wctype.h>
 
 #if defined( MACOS_X )
@@ -687,6 +688,10 @@ int idWStr::snPrintf( wchar_t *dest, int size, const wchar_t *fmt, ...) {
 #else
 	// there is a vswprintf( idWStr ), so no #undef
 	va_start( argptr, fmt );
+#if defined( __wasi__ )
+	wchar_t portable[ 2048 ];
+	fmt = Printf_StripShortStrings( fmt, portable, sizeof( portable ) / sizeof( portable[ 0 ] ) );
+#endif
 	ret = vswprintf( dest, size, fmt, argptr );
 	va_end( argptr );
 #endif
@@ -725,6 +730,10 @@ int idWStr::vsnPrintf( wchar_t *dest, int size, const wchar_t *fmt, va_list argp
 #define _vsnwprintf	use_idWStr_vsnPrintf
 #else
 	// there is a vswprintf( idWStr ), so no #undef
+#if defined( __wasi__ )
+	wchar_t portable[ 2048 ];
+	fmt = Printf_StripShortStrings( fmt, portable, sizeof( portable ) / sizeof( portable[ 0 ] ) );
+#endif
 	ret = vswprintf( dest, size, fmt, argptr );
 #endif
 	dest[size-1] = L'\0';
