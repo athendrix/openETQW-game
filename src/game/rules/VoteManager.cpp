@@ -11,6 +11,7 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 #include "VoteManager.h"
+#include "../ValhallaSession.h"
 #include "../Player.h"
 #include "../script/Script_Helper.h"
 #include "../script/Script_ScriptObject.h"
@@ -1339,7 +1340,9 @@ void sdVoteManagerLocal::Init( void ) {
 	globalCallVotes.Alloc() = new sdCallVoteNoXP();
 	globalCallVotes.Alloc() = new sdCallVoteTimeLimit();
 	globalCallVotes.Alloc() = new sdCallVoteServerMode();
-	globalCallVotes.Alloc() = new sdCallVoteKickPlayer();
+	if ( !Session_IsActive() ) {
+		globalCallVotes.Alloc() = new sdCallVoteKickPlayer();
+	}
 	globalCallVotes.Alloc() = new sdCallVoteMutePlayer();
 	globalCallVotes.Alloc() = new sdCallVoteMuteVoicePlayer();
 	for( int i = 0; i < globalCallVotes.Num(); i++ ) {

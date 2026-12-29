@@ -13,6 +13,7 @@ static char THIS_FILE[] = __FILE__;
 #include "UserGroup.h"
 #include "../Player.h"
 #include "../guis/UIList.h"
+#include "../ValhallaSession.h"
 
 typedef sdPair< const char*, userPermissionFlags_t > permissionName_t;
 
@@ -323,6 +324,7 @@ sdUserGroupManagerLocal::sdUserGroupManagerLocal( void ) {
 	consoleGroup.MakeSuperUser();
 
 	defaultGroup = -1;
+	sessionHostGroup = -1;
 }
 
 /*
@@ -357,6 +359,26 @@ void sdUserGroupManagerLocal::Init( void ) {
 
 	configs.Clear();
 	votes.Clear();
+	sessionHostGroup = -1;
+
+	if ( Session_IsActive() ) {
+		// no file of groups and passwords: the rank says who runs the match
+		static const userPermissionFlags_t permissions[] = {
+			PF_ADMIN_CHANGE_MAP, PF_ADMIN_RESTART_MAP, PF_ADMIN_START_MATCH, PF_ADMIN_SHUFFLE_TEAMS,
+			PF_ADMIN_ADD_BOT, PF_ADMIN_ADJUST_BOTS, PF_ADMIN_DISABLE_PROFICIENCY, PF_ADMIN_SET_TIMELIMIT,
+			PF_ADMIN_SET_TEAMDAMAGE, PF_ADMIN_SET_TEAMBALANCE, PF_QUIET_LOGIN
+		};
+		sessionHostGroup = userGroups.Num();
+		sdUserGroup& host = userGroups.Alloc();
+		host.SetName( "Host" );
+		for ( int i = 0; i < _arraycount( permissions ); i++ ) {
+			host.GivePermission( permissions[ i ] );
+		}
+		if ( gameLocal.isServer ) {
+			WriteNetworkData( sdReliableMessageClientInfoAll() );
+		}
+		return;
+	}
 
 	// load user groups
 	idLexer src( LEXFL_NOSTRINGCONCAT | LEXFL_NOSTRINGESCAPECHARS | LEXFL_ALLOWPATHNAMES | LEXFL_ALLOWMULTICHARLITERALS | LEXFL_ALLOWBACKSLASHSTRINGCONCAT | LEXFL_NOFATALERRORS );
@@ -415,6 +437,30 @@ void sdUserGroupManagerLocal::Init( void ) {
 
 	if ( gameLocal.isServer ) {
 		WriteNetworkData( sdReliableMessageClientInfoAll() );
+	}
+}
+
+/*
+============
+sdUserGroupManagerLocal::UpdateSessionRanks
+
+Every frame: a rank can change while they play.
+============
+*/
+void sdUserGroupManagerLocal::UpdateSessionRanks( void ) {
+	if ( sessionHostGroup == -1 || !gameLocal.isServer ) {
+		return;
+	}
+	for ( int i = 0; i < MAX_CLIENTS; i++ ) {
+		idPlayer* player = gameLocal.GetClient( i );
+		if ( player == NULL ) {
+			continue;
+		}
+		const bool isHost = player->GetUserGroup() == sessionHostGroup;
+		const bool runsMatch = Session_PlayerRank( i ) >= SESSION_RANK_ADMIN;
+		if ( isHost != runsMatch ) {
+			player->SetUserGroup( runsMatch ? sessionHostGroup : -1 );
+		}
 	}
 }
 

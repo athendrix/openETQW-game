@@ -98,6 +98,9 @@ public:
 
 	int								GetVoteLevel( const char* voteName );
 
+	// server, in a Valhalla session: whoever runs it is in the group that may run the match
+	void							UpdateSessionRanks( void );
+
 	const idDict&					GetConfigs( void ) const { return configs; }
 
 	void							Write( idFile* file ) const;
@@ -113,6 +116,7 @@ private:
 
 	idList< sdUserGroup >			userGroups;
 	int								defaultGroup;
+	int								sessionHostGroup;
 };
 
 typedef sdSingleton< sdUserGroupManagerLocal > sdUserGroupManager;

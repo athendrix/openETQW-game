@@ -5462,6 +5462,7 @@ void idGameLocal::RunFrame( const usercmd_t *clientCmds, int elapsedTime ) {
 		sdFireTeamManager::GetInstance().Think();
 		sdObjectiveManager::GetInstance().Think();
 		sdWayPointManager::GetInstance().Think();
+		sdUserGroupManager::GetInstance().UpdateSessionRanks();
 		sdVoteManager::GetInstance().Think();
 		sdWakeManager::GetInstance().Think();
 		if ( !gameLocal.IsPaused() ) {
